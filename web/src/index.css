@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #10294a;
+  --color-teal: #0b7a68;
+}
+
+body { @apply bg-slate-100 text-slate-900 antialiased; }

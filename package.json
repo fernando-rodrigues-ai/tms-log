@@ -1,0 +1,12 @@
+{
+  "name": "tms",
+  "private": true,
+  "description": "Atalhos: rodam os comandos dentro da pasta web/",
+  "scripts": {
+    "dev": "npm --prefix web run dev",
+    "build": "npm --prefix web run build",
+    "lint": "npm --prefix web run lint",
+    "preview": "npm --prefix web run build && npm --prefix web run preview -- --host",
+    "install:web": "npm --prefix web install"
+  }
+}

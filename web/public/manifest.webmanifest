@@ -1,0 +1,13 @@
+{
+  "name": "Controle de Pátio",
+  "short_name": "Pátio",
+  "description": "Status do agendamento e envio de canhotos",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#10294a",
+  "theme_color": "#10294a",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "/icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
