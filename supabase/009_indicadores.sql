@@ -82,9 +82,10 @@ alter role bi_leitura set statement_timeout = '60s';
 grant usage on schema bi to bi_leitura;
 grant select on bi.tempos_patio, bi.canhotos to bi_leitura;
 
--- Empresa Teste liberada para esse usuário (troque/adicione conforme a empresa).
+-- Libera para esse usuário a(s) empresa(s) já cadastrada(s) (hoje: só a sua).
+-- Quando o sistema tiver mais de uma empresa, crie um usuário por empresa (docs/ANALISES.md).
 insert into bi.acessos (usuario_banco, empresa_id)
-values ('bi_leitura', '00000000-0000-0000-0000-000000000001')
+select 'bi_leitura', id from public.empresas
 on conflict do nothing;
 
 -- DEPOIS de rodar este arquivo, defina a senha (troque pelo valor real, NÃO salve no Git):

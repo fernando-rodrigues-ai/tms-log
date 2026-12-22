@@ -16,7 +16,7 @@ Frota própria e transportadoras terceiras. ERP: TOTVS Datasul (notas e pedidos,
 ## Arquivos deste pacote
 - `supabase/001_schema.sql` — tabelas, enums, trigger de status, RLS e view de indicadores.
 - `docs/TELAS.md` — telas, cores de status e regras de negócio.
-- `supabase/002_dados_teste.sql` — empresa, usuário admin e 2 agendamentos de teste.
+- `supabase/002_empresa_inicial.sql` — empresa e primeiro administrador (instalação nova). Os demais scripts (003 a 010) e a ordem estão em `docs/TESTES.md`. Não há mais dados de teste: tudo é cadastrado pelo sistema.
 - `web/` — projeto React + TS + Tailwind já com login, menu e Painel do pátio (passos 1 a 3 feitos + painel).
 - `2_rodar_web.bat` — instala e roda o site em http://localhost:5173.
 

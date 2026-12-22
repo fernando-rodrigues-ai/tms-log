@@ -8,15 +8,18 @@ Para fazer **uma vez, no final**, com o sistema completo. Marque cada item confo
 
 Cada um: **SQL Editor → New query →** colar o arquivo inteiro **→ Run**. Do 003 em diante dá para rodar de novo sem problema.
 
-- [ ] `supabase/001_schema.sql` — tabelas, RLS e view (já rodado no início)
-- [ ] `supabase/002_dados_teste.sql` — empresa, seu usuário admin e 2 agendamentos (já rodado)
+- [x] `supabase/001_schema.sql` — tabelas, RLS e view (já rodado no início)
+- [x] ~~`002_dados_teste.sql`~~ (já rodado no início; o arquivo foi substituído pelo `002_empresa_inicial.sql`, que só serve para instalação nova)
 - [ ] `supabase/003_cadastros.sql` — permissões por papel nos cadastros + CPF protegido (LGPD)
 - [ ] `supabase/004_agenda.sql` — código automático do agendamento + permissões (portaria só muda status)
-- [ ] `supabase/005_dados_teste_motoristas.sql` — 5 motoristas e 2 veículos de teste
 - [ ] `supabase/006_motorista.sql` — bucket privado `canhotos` + permissões do link do motorista
-- [ ] `supabase/007_dados_teste_notas.sql` — 4 notas de teste + **mostra os links do motorista** (anote)
 - [ ] `supabase/008_canhotos.sql` — regras da conferência + acesso às fotos + tempo real
 - [ ] `supabase/009_indicadores.sql` — views de indicadores + usuário somente leitura `bi_leitura` (depois: definir a senha, ver `docs/ANALISES.md`)
+- [ ] `supabase/010_limpar_dados_teste.sql` — **apaga os dados de teste** que o 002 antigo criou (descomente e preencha o nome real da empresa antes de rodar)
+
+(Os números 005 e 007 eram dados de teste e foram removidos.)
+
+Depois disso o banco fica **vazio**: cadastre pelo sistema as docas, transportadoras, veículos e motoristas reais (**Cadastros**) antes de testar a Agenda.
 
 ### 1.2 Edge Function `motorista`
 
@@ -38,32 +41,26 @@ Cada um: **SQL Editor → New query →** colar o arquivo inteiro **→ Run**. D
 
 Sem isso, o link de convite abre a página errada.
 
-### 1.3 Usuários de teste (para testar permissões)
+### 1.3 Usuários (para testar permissões)
 
-Pelo próprio sistema: **Cadastros → Usuários → Convidar** (um de cada papel: portaria, expedição, consulta). Abra cada link numa **janela anônima** do navegador, defina a senha e entre.
+Pelo próprio sistema: **Cadastros → Usuários → Convidar** os colegas reais (portaria, expedição, consulta). Para testar sozinho, convide e-mails seus e abra cada link numa **janela anônima** do navegador.
 
-Se preferir pelo painel: em **Authentication → Users → Add user**, crie os usuários (ex.: `portaria@teste.com`, `expedicao@teste.com`, `consulta@teste.com`) e rode:
+### 1.4 Isolamento entre empresas (temporário — apague no fim)
+
+O HANDOFF pede para confirmar que uma empresa não vê a outra. Crie em **Authentication → Users → Add user** o usuário `outra@teste.com` e rode:
 
 ```sql
+with b as (insert into empresas (nome) values ('Empresa B (teste)') returning id)
 insert into perfis (user_id, empresa_id, nome, papel)
-select id, '00000000-0000-0000-0000-000000000001', split_part(email, '@', 1),
-       split_part(email, '@', 1)::papel_usuario
-from auth.users
-where email in ('portaria@teste.com', 'expedicao@teste.com', 'consulta@teste.com')
-on conflict (user_id) do nothing;
+select u.id, b.id, 'Usuário B', 'admin' from auth.users u, b where u.email = 'outra@teste.com';
 ```
 
-### 1.4 Segunda empresa (isolamento entre empresas)
-
-Crie o usuário `outra@teste.com` e rode:
+Terminado o teste, apague tudo dela:
 
 ```sql
-insert into empresas (id, nome) values ('00000000-0000-0000-0000-000000000002', 'Empresa B')
-on conflict do nothing;
-insert into perfis (user_id, empresa_id, nome, papel)
-select id, '00000000-0000-0000-0000-000000000002', 'Usuário B', 'admin'
-from auth.users where email = 'outra@teste.com'
-on conflict (user_id) do nothing;
+delete from perfis where empresa_id = (select id from empresas where nome = 'Empresa B (teste)');
+delete from empresas where nome = 'Empresa B (teste)';
+-- e apague o usuário outra@teste.com em Authentication > Users
 ```
 
 ## 2. Rodar o site
@@ -74,8 +71,8 @@ on conflict (user_id) do nothing;
 ## 3. Testes por tela
 
 ### Login e empresas
-- [ ] Entrar com o admin → aparece "Empresa Teste" no topo
-- [ ] Entrar com `outra@teste.com` → **não vê nada** da Empresa Teste (painel, agenda, cadastros, canhotos vazios)
+- [ ] Entrar com o admin → aparece o nome da sua empresa no topo
+- [ ] Entrar com `outra@teste.com` → **não vê nada** da sua empresa (painel, agenda, cadastros, canhotos vazios)
 
 ### Cadastros
 - [ ] Criar, editar, desativar e reativar em cada aba (Transportadoras, Motoristas, Veículos, Docas)
@@ -117,7 +114,9 @@ on conflict (user_id) do nothing;
 - [ ] Contadores do topo batem com os cartões
 
 ### App do motorista (link `/m/...`)
-- [ ] Abrir o link do 007 → mostra empresa, placa, status e QR
+> Os testes de **canhoto** (aqui e na seção Canhotos) precisam de **notas fiscais** ligadas ao agendamento. Sem dados de teste, elas só existem depois da importação do Datasul (passo 10). Até lá, teste só a parte de status.
+
+- [ ] Agenda → abrir um agendamento → Ver QR → "Gerar link do motorista" → abrir o link → mostra empresa, placa, status e QR
 - [ ] Avançar o status no Painel → em até 30 s o celular mostra "Aguarde ser chamado" / "Siga para a Doca 1"
 - [ ] Enviar canhoto de uma nota (foto + nome) → "Enviado ✓"; a foto aparece em **Storage → canhotos**
 - [ ] **Sem internet**: F12 → Network → "Offline" → enviar outro canhoto → "Aguardando envio" → voltar "No throttling" → envia sozinho
