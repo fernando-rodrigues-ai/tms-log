@@ -19,6 +19,7 @@ export default function Login() {
   return (
     <div className="min-h-screen grid place-items-center p-4">
       <form onSubmit={entrar} className="w-full max-w-sm bg-white rounded-2xl shadow p-8 space-y-4">
+        <img src="/logo.png" alt="Saquetto Industrial" width={187} height={58} className="mx-auto mb-2" />
         <div>
           <h1 className="text-2xl font-bold">Controle de Pátio</h1>
           <p className="text-sm text-slate-500">Portaria, docas e canhotos</p>

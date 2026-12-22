@@ -18,6 +18,9 @@ export default function Layout() {
     <div className="min-h-dvh md:h-dvh print:h-auto flex flex-col">
       <header className="bg-slate-900 text-white">
         <div className="px-4 md:px-8 2xl:px-12 flex items-center gap-x-4 flex-wrap">
+          <span className="bg-white rounded-lg px-2 py-1 my-2 shrink-0">
+            <img src="/logo.png" alt={perfil?.empresas?.nome ?? 'Logo da empresa'} width={116} height={36} className="h-9 w-auto" />
+          </span>
           <strong className="text-lg py-3">Controle de Pátio</strong>
           <span className="text-sm opacity-80">{perfil?.empresas?.nome}</span>
           <nav className="flex flex-wrap text-sm order-last w-full xl:order-none xl:w-auto">

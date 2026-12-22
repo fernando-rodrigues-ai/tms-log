@@ -1,7 +1,7 @@
 // Service worker: guarda o app no aparelho para abrir mesmo sem internet.
 // Dados (Supabase) NUNCA são guardados aqui: sempre vão pela rede.
-const CACHE = 'patio-v1'
-const BASE = ['/', '/index.html', '/manifest.webmanifest', '/icone.svg']
+const CACHE = 'patio-v2'
+const BASE = ['/', '/index.html', '/manifest.webmanifest', '/icone.svg', '/logo.png']
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {

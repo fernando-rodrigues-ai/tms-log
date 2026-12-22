@@ -86,6 +86,9 @@ export default function Motorista() {
   return (
     <Tela>
       <header className="text-center">
+        <span className="inline-block bg-white rounded-xl px-3 py-2 mb-2">
+          <img src="/logo.png" alt={a.empresa} width={150} height={46} className="h-11 w-auto" />
+        </span>
         <p className="text-base text-white/80">{a.empresa}</p>
         <p className="text-4xl font-mono font-bold text-white">{a.placa ? formatarPlaca(a.placa) : `#${a.codigo}`}</p>
       </header>
