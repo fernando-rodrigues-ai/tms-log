@@ -60,7 +60,7 @@ export default function QrAgendamento({ item, novo, onFechar }: { item: ItemAgen
           <button onClick={copiar} className="flex-1 rounded-md border border-slate-300 py-2 text-sm">
             {copiado ? 'Copiado ✓' : 'Copiar mensagem (WhatsApp)'}
           </button>
-          <button onClick={onFechar} className="flex-1 rounded-md bg-navy text-white py-2 text-sm font-semibold">Fechar</button>
+          <button onClick={onFechar} className="flex-1 rounded-md acao-primaria py-2 text-sm font-semibold">Fechar</button>
         </div>
       </div>
     </div>

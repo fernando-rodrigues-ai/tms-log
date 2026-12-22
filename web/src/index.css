@@ -1,8 +1,126 @@
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-sans/latin-700.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-700.css";
 @import "tailwindcss";
 
-@theme {
-  --color-navy: #10294a;
-  --color-teal: #0b7a68;
+/* Tema do sistema (ver DESIGN.md na raiz). Para mudar cor, fonte ou canto, mude AQUI.
+   As escalas slate/blue/red/emerald/amber do Tailwind foram trocadas pelas da IBM (Carbon). */
+@theme static {
+  --font-sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, monospace;
+
+  /* Ação principal (botões, foco, aba ativa, gráfico) */
+  --color-primary: #0f62fe;
+  --color-primary-hover: #0050e6;
+  --color-primary-active: #002d9c;
+
+  /* Status: usados pelas classes status-* abaixo */
+  --color-status-neutro: #6f6f6f;
+  --color-status-info: #0072c3;
+  --color-status-espera: #f1c21b;
+  --color-status-doca: #8a3ffc;
+  --color-status-carga: #491d8b;
+  --color-status-carregado: #42be65;
+  --color-status-ok: #198038;
+  --color-status-alerta: #da1e28;
+
+  /* Cinzas: 200 = linhas, 300 = borda de campo/botão, 400-600 = textos secundários */
+  --color-slate-50: #f4f4f4;
+  --color-slate-100: #e8e8e8;
+  --color-slate-200: #e0e0e0;
+  --color-slate-300: #8d8d8d;
+  --color-slate-400: #6f6f6f;
+  --color-slate-500: #525252;
+  --color-slate-600: #525252;
+  --color-slate-700: #393939;
+  --color-slate-800: #262626;
+  --color-slate-900: #161616;
+
+  --color-blue-50: #edf5ff;
+  --color-blue-100: #d0e2ff;
+  --color-blue-600: #0f62fe;
+  --color-blue-700: #0043ce;
+  --color-blue-800: #002d9c;
+
+  --color-red-50: #fff1f1;
+  --color-red-100: #ffd7d9;
+  --color-red-300: #ff8389;
+  --color-red-500: #fa4d56;
+  --color-red-600: #da1e28;
+  --color-red-700: #a2191f;
+  --color-red-800: #750e13;
+
+  --color-emerald-100: #defbe6;
+  --color-emerald-600: #198038;
+  --color-emerald-700: #0e6027;
+  --color-emerald-900: #044317;
+
+  --color-amber-50: #fcf4d6;
+  --color-amber-100: #fcf4d6;
+  --color-amber-200: #fddc69;
+  --color-amber-400: #f1c21b;
+  --color-amber-500: #b28600;
+  --color-amber-800: #684e00;
+  --color-amber-900: #483700;
+  --color-amber-950: #1c1500;
+
+  /* Cantos retos (rounded-full continua redondo: etiquetas) */
+  --radius: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+
+  /* Cartões: linha fina no lugar da sombra. Só janelas (lg) têm sombra. */
+  --shadow: 0 0 0 1px #e0e0e0;
+  --shadow-sm: 0 0 0 1px #e0e0e0;
+  --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.3);
 }
 
-body { @apply bg-slate-100 text-slate-900 antialiased; }
+@layer base {
+  *, ::before, ::after { border-color: var(--color-slate-200); }
+
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+    letter-spacing: 0.16px;
+  }
+
+  button:not(:disabled), select:not(:disabled) { cursor: pointer; }
+  input, select, textarea { background-color: #fff; accent-color: var(--color-primary); }
+
+  :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+}
+
+/* Botões de ação: cor + estados. Tamanho e espaçamento ficam na tela. */
+@utility acao-primaria {
+  background-color: var(--color-primary);
+  color: #fff;
+  &:hover:not(:disabled) { background-color: var(--color-primary-hover); }
+  &:active:not(:disabled) { background-color: var(--color-primary-active); }
+}
+@utility acao-ok {
+  background-color: var(--color-status-ok);
+  color: #fff;
+  &:hover:not(:disabled) { background-color: var(--color-emerald-700); }
+  &:active:not(:disabled) { background-color: var(--color-emerald-900); }
+}
+@utility acao-perigo {
+  background-color: var(--color-status-alerta);
+  color: #fff;
+  &:hover:not(:disabled) { background-color: var(--color-red-700); }
+  &:active:not(:disabled) { background-color: var(--color-red-800); }
+}
+
+/* Status: fundo + cor do texto que dá leitura. Usar sempre com texto ou ícone junto. */
+@utility status-neutro { background-color: var(--color-status-neutro); color: #fff; }
+@utility status-info { background-color: var(--color-status-info); color: #fff; }
+@utility status-espera { background-color: var(--color-status-espera); color: #161616; }
+@utility status-doca { background-color: var(--color-status-doca); color: #fff; }
+@utility status-carga { background-color: var(--color-status-carga); color: #fff; }
+@utility status-carregado { background-color: var(--color-status-carregado); color: #161616; }
+@utility status-ok { background-color: var(--color-status-ok); color: #fff; }
+@utility status-alerta { background-color: var(--color-status-alerta); color: #fff; }

@@ -72,7 +72,7 @@ export default function Usuarios() {
         <p className="text-sm text-slate-500 flex-1">
           Cada pessoa entra com o próprio e-mail. Ao convidar, o sistema gera um link de acesso para você enviar (WhatsApp ou e-mail).
         </p>
-        <button onClick={() => setNovo(true)} className="rounded-md bg-navy text-white px-4 py-2 text-sm font-semibold">
+        <button onClick={() => setNovo(true)} className="rounded-md acao-primaria px-4 py-2 text-sm font-semibold">
           + Convidar usuário
         </button>
       </div>
@@ -168,7 +168,7 @@ function FormConvite({ onFechar, onConvidado }: { onFechar: () => void; onConvid
         {erro && <p className="bg-red-100 text-red-800 rounded p-2 text-sm">{erro}</p>}
         <div className="flex justify-end gap-2 pt-2">
           <button type="button" onClick={onFechar} className="rounded-md border border-slate-300 px-4 py-2 text-sm">Cancelar</button>
-          <button disabled={salvando} className="rounded-md bg-navy text-white px-4 py-2 text-sm font-semibold disabled:opacity-50">
+          <button disabled={salvando} className="rounded-md acao-primaria px-4 py-2 text-sm font-semibold disabled:opacity-50">
             {salvando ? 'Criando...' : 'Criar e gerar link'}
           </button>
         </div>
@@ -196,7 +196,7 @@ function JanelaLink({ nome, url, primeiro, onFechar }: { nome: string; url: stri
             className="flex-1 rounded-md border border-slate-300 py-2 text-sm">
             {copiado ? 'Copiado ✓' : 'Copiar mensagem'}
           </button>
-          <button onClick={onFechar} className="flex-1 rounded-md bg-navy text-white py-2 text-sm font-semibold">Fechar</button>
+          <button onClick={onFechar} className="flex-1 rounded-md acao-primaria py-2 text-sm font-semibold">Fechar</button>
         </div>
       </div>
     </div>

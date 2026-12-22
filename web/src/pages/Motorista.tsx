@@ -86,16 +86,16 @@ export default function Motorista() {
   return (
     <Tela>
       <header className="text-center">
-        <p className="text-sm opacity-80">{a.empresa}</p>
-        <p className="text-3xl font-mono font-bold">{a.placa ? formatarPlaca(a.placa) : `#${a.codigo}`}</p>
+        <p className="text-base text-white/80">{a.empresa}</p>
+        <p className="text-4xl font-mono font-bold text-white">{a.placa ? formatarPlaca(a.placa) : `#${a.codigo}`}</p>
       </header>
 
       {offline && <p className="bg-amber-400 text-amber-950 rounded-xl p-3 text-center font-semibold">Sem internet — mostrando a última informação.</p>}
       {erro && <p className="bg-red-100 text-red-800 rounded-xl p-3">{erro}</p>}
 
-      <section className={`${s.cor} text-white rounded-2xl p-6 text-center space-y-2 shadow`}>
-        <p className="text-3xl font-bold">{s.titulo}</p>
-        {s.texto && <p className="text-lg">{s.texto}</p>}
+      <section className={`${s.cor} rounded-2xl px-4 py-8 text-center space-y-2`}>
+        <p className="text-4xl font-bold">{s.titulo}</p>
+        {s.texto && <p className="text-xl">{s.texto}</p>}
       </section>
 
       {a.status === 'agendado' && (
@@ -133,11 +133,11 @@ export default function Motorista() {
               {envio?.erro && (
                 <div className="text-sm bg-red-50 text-red-800 rounded p-2 space-y-2">
                   <p>Não foi aceito: {envio.erro}</p>
-                  <button onClick={() => descartar(envio)} className="underline">Descartar e tirar outra foto</button>
+                  <button onClick={() => descartar(envio)} className="w-full min-h-14 border-2 border-red-700 bg-white text-base font-semibold">Descartar e tirar outra foto</button>
                 </div>
               )}
               {podeEnviar && (
-                <button onClick={() => setFormNota(n)} className="w-full rounded-xl bg-navy text-white py-3 text-lg font-semibold">
+                <button onClick={() => setFormNota(n)} className="w-full rounded-xl acao-primaria min-h-14 py-3 text-lg font-semibold">
                   📷 Enviar canhoto
                 </button>
               )}
@@ -146,8 +146,9 @@ export default function Motorista() {
         })}
       </section>
 
-      <p className="text-center text-xs text-white/70">
+      <p className="text-center text-sm text-white/80">
         {atualizadoEm ? `Atualizado às ${horaLocal(atualizadoEm)}` : ''} · Link válido até {new Date(dados.expira_em).toLocaleDateString('pt-BR')}
+        {' · '}<a href="/privacidade" target="_blank" rel="noopener" className="underline">Privacidade</a>
       </p>
 
       {formNota && (
@@ -164,7 +165,7 @@ export default function Motorista() {
 }
 
 function Tela({ children }: { children: ReactNode }) {
-  return <div className="min-h-screen bg-navy p-4"><div className="max-w-md mx-auto space-y-4">{children}</div></div>
+  return <div className="min-h-screen bg-slate-900 p-4"><div className="max-w-md mx-auto space-y-4">{children}</div></div>
 }
 
 function situacao({ agendamento: a }: DadosMotorista): { titulo: string; texto: string; cor: string } {
@@ -172,21 +173,21 @@ function situacao({ agendamento: a }: DadosMotorista): { titulo: string; texto: 
   const doca = a.doca ?? 'doca'
   switch (a.status) {
     case 'agendado':
-      return { titulo: 'Agendado', cor: 'bg-slate-600',
+      return { titulo: 'Agendado', cor: 'status-neutro',
         texto: `${quando.toLocaleDateString('pt-BR')} às ${horaLocal(quando)}${a.doca ? ` · ${a.doca}` : ''}` }
     case 'na_portaria':
     case 'aguardando':
-      return { titulo: 'Aguarde ser chamado', texto: 'Você está na fila do pátio.', cor: 'bg-amber-500' }
+      return { titulo: 'Aguarde ser chamado', texto: 'Você está na fila do pátio.', cor: 'status-espera' }
     case 'na_doca':
-      return { titulo: `Siga para a ${doca}`, texto: '', cor: 'bg-purple-600' }
+      return { titulo: `Siga para a ${doca}`, texto: '', cor: 'status-doca' }
     case 'carregando':
-      return { titulo: a.tipo === 'descarga' ? 'Descarregando' : 'Carregando', texto: doca, cor: 'bg-purple-800' }
+      return { titulo: a.tipo === 'descarga' ? 'Descarregando' : 'Carregando', texto: doca, cor: 'status-carga' }
     case 'carregado':
-      return { titulo: 'Concluído', texto: 'Aguarde a liberação dos documentos.', cor: 'bg-emerald-500' }
+      return { titulo: 'Concluído', texto: 'Aguarde a liberação dos documentos.', cor: 'status-carregado' }
     case 'liberado':
-      return { titulo: 'Liberado', texto: 'Boa viagem! Depois de cada entrega, envie o canhoto abaixo.', cor: 'bg-emerald-700' }
+      return { titulo: 'Liberado', texto: 'Boa viagem! Depois de cada entrega, envie o canhoto abaixo.', cor: 'status-ok' }
     default:
-      return { titulo: 'Agendamento cancelado', texto: 'Fale com a expedição.', cor: 'bg-red-600' }
+      return { titulo: 'Agendamento cancelado', texto: 'Fale com a expedição.', cor: 'status-alerta' }
   }
 }
 
@@ -194,13 +195,13 @@ function SeloCanhoto({ status }: { status: string }) {
   const mapa: Record<string, [string, string]> = {
     pendente: ['Pendente', 'bg-slate-200 text-slate-700'],
     fila: ['Aguardando envio', 'bg-amber-200 text-amber-900'],
-    erro: ['Erro', 'bg-red-600 text-white'],
+    erro: ['Erro', 'status-alerta'],
     enviado: ['Enviado ✓', 'bg-blue-100 text-blue-800'],
-    conferido: ['Conferido ✓', 'bg-emerald-600 text-white'],
-    recusado: ['Recusado', 'bg-red-600 text-white'],
+    conferido: ['Conferido ✓', 'status-ok'],
+    recusado: ['Recusado', 'status-alerta'],
   }
   const [rotulo, cor] = mapa[status] ?? mapa.pendente
-  return <span className={`${cor} text-xs font-semibold rounded-full px-2 py-1 h-fit whitespace-nowrap`}>{rotulo}</span>
+  return <span className={`${cor} text-sm font-semibold rounded-full px-3 py-1 h-fit whitespace-nowrap`}>{rotulo}</span>
 }
 
 function FormCanhoto({ token, nota, onFechar, onSalvo }: {
@@ -260,25 +261,31 @@ function FormCanhoto({ token, nota, onFechar, onSalvo }: {
             : <span className="block rounded-xl border-2 border-dashed border-slate-300 py-10 text-center text-lg">📷 Tirar foto do canhoto</span>}
           <input type="file" accept="image/*" capture="environment" className="hidden"
             onChange={(e) => escolher(e.target.files?.[0])} />
-          {previa && <span className="block text-center text-sm underline mt-1">Tirar outra foto</span>}
+          {previa && <span className="flex items-center justify-center min-h-14 border-2 border-slate-300 text-lg font-semibold mt-2">Tirar outra foto</span>}
         </label>
 
         <label className="block">
           <span className="font-semibold">Nome de quem recebeu</span>
           <input value={recebedor} onChange={(e) => setRecebedor(e.target.value)} maxLength={120} autoComplete="off"
-            className="mt-1 w-full rounded-xl border-2 border-slate-300 px-3 py-3 text-lg" />
+            className="mt-1 w-full rounded-xl border-2 border-slate-300 px-3 min-h-14 text-lg" />
         </label>
 
-        <label className="flex items-center gap-3">
-          <input type="checkbox" checked={localizacao} onChange={(e) => setLocalizacao(e.target.checked)} className="w-5 h-5" />
+        <label className="flex items-center gap-3 min-h-14">
+          <input type="checkbox" checked={localizacao} onChange={(e) => setLocalizacao(e.target.checked)} className="w-6 h-6 shrink-0" />
           <span>Enviar minha localização junto (opcional)</span>
         </label>
+
+        <p className="text-sm text-slate-600 bg-slate-50 rounded-xl p-3">
+          🔒 A foto, o nome de quem recebeu e, se você marcar, a localização vão só para a empresa que agendou a
+          carga, para comprovar a entrega.{' '}
+          <a href="/privacidade" target="_blank" rel="noopener" className="underline font-semibold">Política de privacidade</a>
+        </p>
 
         {erro && <p className="bg-red-100 text-red-800 rounded-xl p-3">{erro}</p>}
 
         <div className="flex gap-3">
-          <button type="button" onClick={onFechar} className="rounded-xl border-2 border-slate-300 px-5 py-3 text-lg">Voltar</button>
-          <button disabled={salvando} className="flex-1 rounded-xl bg-emerald-600 text-white py-3 text-lg font-bold disabled:opacity-50">
+          <button type="button" onClick={onFechar} className="rounded-xl border-2 border-slate-300 px-6 min-h-14 text-lg font-semibold">Voltar</button>
+          <button disabled={salvando} className="flex-1 rounded-xl acao-ok min-h-14 py-3 text-lg font-bold disabled:opacity-50">
             {salvando ? 'Salvando...' : 'Enviar'}
           </button>
         </div>

@@ -39,11 +39,11 @@ const COLUNAS =
   'canhotos(id, status, foto_path, recebedor_nome, entregue_em, latitude, longitude, enviado_em, conferido_em, motivo_recusa)'
 
 const FILTROS: { valor: StatusCanhoto | 'todos'; rotulo: string; cor: string }[] = [
-  { valor: 'enviado', rotulo: 'Para conferir', cor: 'bg-blue-600' },
-  { valor: 'pendente', rotulo: 'Pendentes', cor: 'bg-slate-500' },
-  { valor: 'recusado', rotulo: 'Recusados', cor: 'bg-red-600' },
-  { valor: 'conferido', rotulo: 'Conferidos', cor: 'bg-emerald-600' },
-  { valor: 'todos', rotulo: 'Todos', cor: 'bg-navy' },
+  { valor: 'enviado', rotulo: 'Para conferir', cor: 'status-info' },
+  { valor: 'pendente', rotulo: 'Pendentes', cor: 'status-neutro' },
+  { valor: 'recusado', rotulo: 'Recusados', cor: 'status-alerta' },
+  { valor: 'conferido', rotulo: 'Conferidos', cor: 'status-ok' },
+  { valor: 'todos', rotulo: 'Todos', cor: 'bg-slate-900 text-white' },
 ]
 
 const MOTIVOS = ['Foto ilegível', 'Sem assinatura', 'Sem data de recebimento', 'Canhoto de outra nota', 'Foto cortada']
@@ -114,7 +114,7 @@ export default function Canhotos() {
         <h1 className="text-xl font-bold mr-2">Canhotos</h1>
         {FILTROS.map((f) => (
           <button key={f.valor} onClick={() => setFiltro(f.valor)}
-            className={`rounded-full px-3 py-1 text-sm border ${filtro === f.valor ? `${f.cor} text-white border-transparent` : 'bg-white border-slate-300'}`}>
+            className={`px-3 py-1.5 text-sm border ${filtro === f.valor ? `${f.cor} font-semibold border-transparent` : 'bg-white border-slate-300'}`}>
             {f.rotulo} <span className="opacity-80">({contagem[f.valor] ?? 0})</span>
           </button>
         ))}
@@ -131,7 +131,7 @@ export default function Canhotos() {
       {erro && <p className="bg-red-100 text-red-800 rounded p-3 text-sm">{erro}</p>}
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-3 items-start">
-        <div className="bg-white rounded-xl shadow-sm divide-y max-h-[calc(100vh-10rem)] overflow-y-auto">
+        <div className="bg-white rounded-xl shadow-sm divide-y max-h-[calc(100vh-12rem)] overflow-y-auto">
           {visiveis.length === 0 && <p className="p-4 text-sm text-slate-400">Nenhuma nota neste filtro.</p>}
           {visiveis.map((n) => (
             <button key={n.id} onClick={() => setSelId(n.id)}
@@ -160,7 +160,7 @@ export default function Canhotos() {
 function Selo({ status }: { status: StatusCanhoto }) {
   const f = FILTROS.find((x) => x.valor === status)!
   const rotulo = { pendente: 'Pendente', enviado: 'Para conferir', conferido: 'Conferido', recusado: 'Recusado' }[status]
-  return <span className={`${f.cor} text-white text-xs rounded-full px-2 py-0.5 whitespace-nowrap`}>{rotulo}</span>
+  return <span className={`${f.cor} font-semibold text-xs rounded-full px-2 py-0.5 whitespace-nowrap`}>{rotulo}</span>
 }
 
 function Detalhe({ nota, pode, verFoto, onFeito }: { nota: Nota; pode: boolean; verFoto: boolean; onFeito: () => void }) {
@@ -256,7 +256,7 @@ function Detalhe({ nota, pode, verFoto, onFeito }: { nota: Nota; pode: boolean; 
             <div className="flex flex-wrap gap-1">
               {MOTIVOS.map((m) => (
                 <button key={m} onClick={() => setMotivo(m)}
-                  className={`text-xs rounded-full border px-2 py-1 ${motivo === m ? 'bg-red-600 text-white border-red-600' : 'border-slate-300'}`}>{m}</button>
+                  className={`text-sm border px-3 py-1.5 ${motivo === m ? 'status-alerta border-red-600' : 'border-slate-300'}`}>{m}</button>
               ))}
             </div>
             <textarea value={motivo} onChange={(e) => setMotivo(e.target.value)} rows={2} maxLength={300}
@@ -264,19 +264,19 @@ function Detalhe({ nota, pode, verFoto, onFeito }: { nota: Nota; pode: boolean; 
             <div className="flex gap-2">
               <button onClick={() => { setRecusando(false); setErro(null) }} className={BOTAO}>Voltar</button>
               <button onClick={() => mudar('recusado')} disabled={salvando}
-                className="flex-1 rounded-md bg-red-600 text-white py-2 font-semibold disabled:opacity-50">Confirmar recusa</button>
+                className="flex-1 rounded-md acao-perigo py-2 font-semibold disabled:opacity-50">Confirmar recusa</button>
             </div>
           </div>
         ) : (
           <div className="flex gap-2 border-t pt-3">
             {status !== 'recusado' && (
-              <button onClick={() => setRecusando(true)} className="rounded-md border border-red-300 text-red-700 px-4 py-2 font-semibold">
+              <button onClick={() => setRecusando(true)} className="rounded-md border border-red-600 text-red-700 hover:bg-red-50 px-4 py-2 font-semibold">
                 Recusar
               </button>
             )}
             {status !== 'conferido' && (
               <button onClick={() => mudar('conferido')} disabled={salvando}
-                className="flex-1 rounded-md bg-emerald-600 text-white py-2 font-semibold disabled:opacity-50">
+                className="flex-1 rounded-md acao-ok py-2 font-semibold disabled:opacity-50">
                 {salvando ? 'Salvando...' : '✓ Conferir'}
               </button>
             )}

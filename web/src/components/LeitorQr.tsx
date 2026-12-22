@@ -39,7 +39,7 @@ export default function LeitorQr({ onLido, onFechar }: { onLido: (texto: string)
       {erro
         ? <p className="bg-white rounded-xl p-6 max-w-md text-center text-lg">{erro}</p>
         : <video ref={video} className="w-full max-w-lg rounded-xl bg-black" muted playsInline />}
-      <button onClick={onFechar} className="rounded-xl bg-white px-8 py-4 text-lg font-semibold">Fechar</button>
+      <button onClick={onFechar} className="rounded-xl bg-white px-10 min-h-16 text-xl font-semibold">Fechar</button>
     </div>
   )
 }

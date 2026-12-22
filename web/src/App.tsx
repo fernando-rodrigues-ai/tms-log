@@ -10,6 +10,7 @@ import Motorista from './pages/Motorista'
 import Canhotos from './pages/Canhotos'
 import Indicadores from './pages/Indicadores'
 import DefinirSenha from './pages/DefinirSenha'
+import Privacidade from './pages/Privacidade'
 
 /** Sistema interno: exige login e perfil ligado a uma empresa. */
 function Interno() {
@@ -45,6 +46,7 @@ export default function App() {
         <Routes>
           {/* App do motorista: público, o token do link é a autorização */}
           <Route path="/m/:token" element={<Motorista />} />
+          <Route path="/privacidade" element={<Privacidade />} />
           <Route path="/*" element={<Interno />} />
         </Routes>
       </BrowserRouter>

@@ -263,10 +263,10 @@ function Tile({ rotulo, valor, nota }: { rotulo: string; valor: string; nota?: s
 }
 
 // ---------- Gráfico: veículos atendidos por dia (uma série, sem legenda) ----------
-const COR_SERIE = '#257de0'   // categórica slot 1 (paleta validada)
-const COR_GRADE = '#e7e7e7'
-const COR_BASE = '#c2c2c2'
-const COR_TEXTO2 = '#666666'
+const COR_SERIE = 'var(--color-primary)' // cores do tema (index.css)
+const COR_GRADE = 'var(--color-slate-200)'
+const COR_BASE = 'var(--color-slate-300)'
+const COR_TEXTO2 = 'var(--color-slate-500)'
 
 function GraficoDias({ dados }: { dados: { dia: string; atendidos: number; agendados: number; espera: number | null }[] }) {
   const [hover, setHover] = useState<number | null>(null)

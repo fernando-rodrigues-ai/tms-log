@@ -27,7 +27,7 @@ export default function DefinirSenha() {
     <div className="min-h-screen grid place-items-center p-4">
       <form onSubmit={salvar} className="w-full max-w-sm bg-white rounded-2xl shadow p-8 space-y-4">
         <div>
-          <h1 className="text-2xl font-bold text-navy">Definir senha</h1>
+          <h1 className="text-2xl font-bold">Definir senha</h1>
           <p className="text-sm text-slate-500">{perfil ? `Olá, ${perfil.nome}. ` : ''}Crie a senha que você vai usar para entrar.</p>
         </div>
         <label className="block">
@@ -41,7 +41,7 @@ export default function DefinirSenha() {
             className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" />
         </label>
         {erro && <p className="text-sm text-red-700">{erro}</p>}
-        <button disabled={salvando} className="w-full rounded-lg bg-navy text-white py-2.5 font-semibold disabled:opacity-50">
+        <button disabled={salvando} className="w-full rounded-lg acao-primaria py-3 font-semibold disabled:opacity-50">
           {salvando ? 'Salvando...' : 'Salvar e entrar'}
         </button>
       </form>

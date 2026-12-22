@@ -130,6 +130,9 @@ delete from empresas where nome = 'Empresa B (teste)';
 - [ ] Enviar canhoto de uma nota (foto + nome) → "Enviado ✓"; a foto aparece em **Storage → canhotos**
 - [ ] **Sem internet**: F12 → Network → "Offline" → enviar outro canhoto → "Aguardando envio" → voltar "No throttling" → envia sozinho
 - [ ] Link inventado (`/m/123`) → "Link inválido ou vencido"
+- [ ] Formulário do canhoto mostra o aviso 🔒 antes do "Enviar"; "Política de privacidade" abre `/privacidade` em outra aba, **sem pedir login**, e a foto já tirada continua no formulário
+- [ ] Rodapé do app tem o link "Privacidade"
+- [ ] Com `VITE_CONTATO_PRIVACIDADE` no `.env` (e na Vercel), a página mostra o e-mail; sem ela, manda falar com a expedição
 
 ### Canhotos (conferência)
 - [ ] Filtro "Para conferir" mostra o canhoto enviado pelo motorista (sem recarregar)

@@ -89,7 +89,7 @@ function Formulario({ inicial, empresaId }: { inicial: Config; empresaId: string
       </Grupo>
 
       {msg && <p className={`rounded p-3 text-sm ${msg.ok ? 'bg-emerald-100 text-emerald-900' : 'bg-red-100 text-red-800'}`}>{msg.texto}</p>}
-      <button disabled={salvando} className="rounded-md bg-navy text-white px-6 py-2 text-sm font-semibold disabled:opacity-50">
+      <button disabled={salvando} className="rounded-md acao-primaria px-6 py-2 text-sm font-semibold disabled:opacity-50">
         {salvando ? 'Salvando...' : 'Salvar configurações'}
       </button>
     </form>

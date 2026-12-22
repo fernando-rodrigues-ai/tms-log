@@ -20,7 +20,7 @@ export default function Login() {
     <div className="min-h-screen grid place-items-center p-4">
       <form onSubmit={entrar} className="w-full max-w-sm bg-white rounded-2xl shadow p-8 space-y-4">
         <div>
-          <h1 className="text-2xl font-bold text-navy">Controle de Pátio</h1>
+          <h1 className="text-2xl font-bold">Controle de Pátio</h1>
           <p className="text-sm text-slate-500">Portaria, docas e canhotos</p>
         </div>
         {!supabaseConfigurado && (
@@ -40,7 +40,7 @@ export default function Login() {
         </label>
         {erro && <p className="text-sm text-red-700">{erro}</p>}
         <button disabled={enviando || !supabaseConfigurado}
-          className="w-full rounded-lg bg-navy text-white py-2.5 font-semibold disabled:opacity-50">
+          className="w-full rounded-lg acao-primaria py-3 font-semibold disabled:opacity-50">
           {enviando ? 'Entrando...' : 'Entrar'}
         </button>
         <p className="text-xs text-slate-500 text-center">Esqueceu a senha? Peça um novo link ao administrador.</p>

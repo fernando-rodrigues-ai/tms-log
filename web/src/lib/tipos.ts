@@ -29,13 +29,13 @@ export interface Agendamento {
 
 /** Colunas do painel, na ordem do fluxo, com rótulo e cor. */
 export const ETAPAS: { status: StatusPatio; rotulo: string; cor: string; proximo?: StatusPatio }[] = [
-  { status: 'agendado', rotulo: 'Agendado', cor: 'bg-slate-500', proximo: 'na_portaria' },
-  { status: 'na_portaria', rotulo: 'Na portaria', cor: 'bg-blue-600', proximo: 'aguardando' },
-  { status: 'aguardando', rotulo: 'Aguardando doca', cor: 'bg-amber-500', proximo: 'na_doca' },
-  { status: 'na_doca', rotulo: 'Na doca', cor: 'bg-purple-600', proximo: 'carregando' },
-  { status: 'carregando', rotulo: 'Carregando', cor: 'bg-purple-800', proximo: 'carregado' },
-  { status: 'carregado', rotulo: 'Carregado', cor: 'bg-emerald-500', proximo: 'liberado' },
-  { status: 'liberado', rotulo: 'Liberado', cor: 'bg-emerald-700' },
+  { status: 'agendado', rotulo: 'Agendado', cor: 'status-neutro', proximo: 'na_portaria' },
+  { status: 'na_portaria', rotulo: 'Na portaria', cor: 'status-info', proximo: 'aguardando' },
+  { status: 'aguardando', rotulo: 'Aguardando doca', cor: 'status-espera', proximo: 'na_doca' },
+  { status: 'na_doca', rotulo: 'Na doca', cor: 'status-doca', proximo: 'carregando' },
+  { status: 'carregando', rotulo: 'Carregando', cor: 'status-carga', proximo: 'carregado' },
+  { status: 'carregado', rotulo: 'Carregado', cor: 'status-carregado', proximo: 'liberado' },
+  { status: 'liberado', rotulo: 'Liberado', cor: 'status-ok' },
 ]
 
 /** Etapa anterior no fluxo (undefined na primeira). */
@@ -77,8 +77,8 @@ export function podeVoltar(papel: Papel, de: StatusPatio): boolean {
 export function infoStatus(s: StatusPatio): { rotulo: string; cor: string } {
   const etapa = ETAPAS.find((e) => e.status === s)
   if (etapa) return etapa
-  if (s === 'cancelado') return { rotulo: 'Cancelado', cor: 'bg-red-600' }
-  return { rotulo: 'Não compareceu', cor: 'bg-red-600' }
+  if (s === 'cancelado') return { rotulo: 'Cancelado', cor: 'status-alerta' }
+  return { rotulo: 'Não compareceu', cor: 'status-alerta' }
 }
 
 /** Quem cria, edita e cancela agendamentos (regra também no banco, 004_agenda.sql). */

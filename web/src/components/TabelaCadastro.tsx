@@ -152,7 +152,7 @@ export default function TabelaCadastro({ config }: { config: ConfigCadastro }) {
           Mostrar inativos
         </label>
         {podeEditar && (
-          <button onClick={abrirNovo} className="ml-auto rounded-md bg-navy text-white px-4 py-2 text-sm font-semibold">
+          <button onClick={abrirNovo} className="ml-auto rounded-md acao-primaria px-4 py-2 text-sm font-semibold">
             + Novo {config.singular.toLowerCase()}
           </button>
         )}
@@ -205,7 +205,7 @@ export default function TabelaCadastro({ config }: { config: ConfigCadastro }) {
               <button type="button" onClick={() => setForm(null)} className="rounded-md border border-slate-300 px-4 py-2 text-sm">
                 Cancelar
               </button>
-              <button disabled={salvando} className="rounded-md bg-navy text-white px-4 py-2 text-sm font-semibold disabled:opacity-50">
+              <button disabled={salvando} className="rounded-md acao-primaria px-4 py-2 text-sm font-semibold disabled:opacity-50">
                 {salvando ? 'Salvando...' : 'Salvar'}
               </button>
             </div>

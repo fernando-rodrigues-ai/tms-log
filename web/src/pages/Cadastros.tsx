@@ -88,7 +88,7 @@ export default function Cadastros() {
       <div className="flex gap-1 border-b border-slate-300">
         {abas.map((c) => (
           <button key={c.chave} onClick={() => setAba(c.chave)}
-            className={`px-4 py-2 text-sm -mb-px border-b-2 ${aba === c.chave ? 'border-navy font-semibold text-navy' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>
+            className={`px-4 py-2 text-sm -mb-px border-b-2 ${aba === c.chave ? 'border-primary font-semibold text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>
             {c.rotulo}
           </button>
         ))}

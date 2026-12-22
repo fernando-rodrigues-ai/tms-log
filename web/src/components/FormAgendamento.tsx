@@ -177,7 +177,7 @@ export default function FormAgendamento({ item, padrao, opcoes, podeEditar, onFe
         className="bg-white rounded-xl shadow-lg p-5 w-full max-w-lg space-y-3 max-h-[95vh] overflow-y-auto">
         <div className="flex items-center gap-2">
           <h2 className="text-lg font-bold flex-1">{item ? `Agendamento #${item.codigo}` : 'Novo agendamento'}</h2>
-          {status && <span className={`${status.cor} text-white text-xs rounded px-2 py-0.5`}>{status.rotulo}</span>}
+          {status && <span className={`${status.cor} text-xs font-semibold px-2 py-0.5`}>{status.rotulo}</span>}
         </div>
         {item && !editavel && podeEditar && (
           <p className="text-xs bg-amber-50 text-amber-800 rounded p-2">
@@ -236,7 +236,7 @@ export default function FormAgendamento({ item, padrao, opcoes, podeEditar, onFe
           <div className="ml-auto flex gap-2">
             <button type="button" onClick={onFechar} className={BOTAO}>Fechar</button>
             {editavel && (
-              <button disabled={salvando} className="rounded-md bg-navy text-white px-4 py-2 text-sm font-semibold disabled:opacity-50">
+              <button disabled={salvando} className="rounded-md acao-primaria px-4 py-2 text-sm font-semibold disabled:opacity-50">
                 {salvando ? 'Salvando...' : 'Salvar'}
               </button>
             )}

@@ -115,7 +115,7 @@ export default function Agenda() {
         </label>
         {pode && (
           <button onClick={() => setForm({ item: null, hora: '08:00', doca_id: SEM_DOCA })}
-            className="ml-auto rounded-md bg-navy text-white px-4 py-2 text-sm font-semibold">
+            className="ml-auto rounded-md acao-primaria px-4 py-2 text-sm font-semibold">
             + Novo agendamento
           </button>
         )}
@@ -129,7 +129,7 @@ export default function Agenda() {
       )}
 
       {colunas.length > 0 && (
-        <div className="bg-white rounded-xl shadow-sm overflow-auto max-h-[calc(100vh-11rem)]">
+        <div className="bg-white rounded-xl shadow-sm overflow-auto max-h-[calc(100vh-14rem)]">
           <div className="grid text-sm" style={{ gridTemplateColumns: `4rem repeat(${colunas.length}, minmax(11rem, 1fr))` }}>
             <div className="sticky top-0 z-[1] bg-slate-50 border-b" />
             {colunas.map((c) => (
@@ -141,7 +141,7 @@ export default function Agenda() {
               const atual = ehHoje && agora >= s && agora < s + SLOT_MIN
               return (
                 <Fragment key={s}>
-                  <div className={`border-t px-2 py-1 text-xs ${atual ? 'text-red-600 font-bold' : 'text-slate-500'}`}>
+                  <div className={`border-t px-2 py-1 text-xs ${atual ? 'text-blue-700 font-bold' : 'text-slate-500'}`}>
                     {minutosParaHora(s)}
                   </div>
                   {colunas.map((c) => {
@@ -149,7 +149,7 @@ export default function Agenda() {
                     return (
                       <div key={c.id || 'sem'}
                         onClick={() => pode && setForm({ item: null, hora: minutosParaHora(s), doca_id: c.id })}
-                        className={`border-t border-l min-h-11 p-1 space-y-1 ${atual ? 'bg-red-50/40' : ''} ${pode ? 'cursor-pointer hover:bg-slate-50' : ''}`}>
+                        className={`border-t border-l min-h-11 p-1 space-y-1 ${atual ? 'bg-blue-50' : ''} ${pode ? 'cursor-pointer hover:bg-slate-50' : ''}`}>
                         {lista.map((a) => <Cartao key={a.id} a={a} onClick={() => setForm({ item: a, hora: '', doca_id: '' })} />)}
                       </div>
                     )
@@ -179,14 +179,14 @@ function Cartao({ a, onClick }: { a: ItemAgenda; onClick: () => void }) {
   const encerrado = ENCERRADOS.includes(a.status)
   return (
     <button onClick={(e) => { e.stopPropagation(); onClick() }}
-      className={`block w-full text-left rounded-md border-l-4 border-navy bg-slate-50 hover:bg-slate-100 px-2 py-1 ${encerrado ? 'opacity-50 line-through' : ''}`}>
+      className={`block w-full text-left rounded-md border-l-4 border-primary bg-slate-50 hover:bg-slate-100 px-2 py-1 ${encerrado ? 'opacity-50 line-through' : ''}`}>
       <div className="flex justify-between gap-1">
         <span className="font-semibold">{horaLocal(new Date(a.previsto_para))} · {a.veiculos ? formatarPlaca(a.veiculos.placa) : 'sem placa'}</span>
         <span className="text-xs text-slate-400">#{a.codigo}</span>
       </div>
       <div className="flex justify-between gap-1 text-xs">
         <span className="text-slate-600 truncate">{a.transportadoras?.nome ?? '—'}</span>
-        <span className={`${st.cor} text-white rounded px-1 shrink-0`}>{st.rotulo}</span>
+        <span className={`${st.cor} font-semibold px-1.5 py-0.5 shrink-0`}>{st.rotulo}</span>
       </div>
     </button>
   )

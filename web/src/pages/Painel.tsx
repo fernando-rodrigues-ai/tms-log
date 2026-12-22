@@ -117,8 +117,8 @@ export default function Painel() {
         {ETAPAS.map((etapa) => {
           const itens = lista.filter((a) => a.status === etapa.status)
           return (
-            <section key={etapa.status} className="min-w-60 w-60 shrink-0 bg-white rounded-xl shadow-sm">
-              <h2 className={`${etapa.cor} text-white rounded-t-xl px-3 py-2 text-sm font-semibold flex justify-between`}>
+            <section key={etapa.status} className="min-w-60 flex-1 bg-white rounded-xl shadow-sm">
+              <h2 className={`${etapa.cor} rounded-t-xl px-3 py-2.5 text-base font-semibold flex justify-between`}>
                 {etapa.rotulo}<span>{itens.length}</span>
               </h2>
               <div className="p-2 space-y-2">
@@ -129,13 +129,13 @@ export default function Painel() {
                   const estourou = (etapa.status === 'aguardando' && (min ?? 0) > cfg.limite_espera_min) || atraso != null
                   return (
                     <article key={a.id} className={`rounded-lg border p-3 text-sm ${estourou ? 'border-red-500 bg-red-50' : 'border-slate-200'}`}>
-                      <div className="flex justify-between font-bold">
-                        <span>{a.veiculos?.placa ?? 'Sem placa'}</span>
+                      <div className="flex justify-between items-baseline font-bold font-mono">
+                        <span className="text-xl">{a.veiculos?.placa ?? 'Sem placa'}</span>
                         <span className="text-slate-500">#{a.codigo}</span>
                       </div>
-                      {atraso != null && <p className="text-xs font-semibold text-red-700">⚠ Atrasado {atraso} min — sem check-in</p>}
+                      {atraso != null && <p className="text-sm font-semibold text-red-700">⚠ Atrasado {atraso} min — sem check-in</p>}
                       {etapa.status === 'aguardando' && (min ?? 0) > cfg.limite_espera_min && (
-                        <p className="text-xs font-semibold text-red-700">⚠ Esperando há mais de {cfg.limite_espera_min} min</p>
+                        <p className="text-sm font-semibold text-red-700">⚠ Esperando há mais de {cfg.limite_espera_min} min</p>
                       )}
                       <p className="text-slate-600">{a.transportadoras?.nome ?? '—'}</p>
                       <p className="text-slate-500">
@@ -147,7 +147,7 @@ export default function Painel() {
                       {trocaDoca && TROCA_DOCA.includes(a.status) && (
                         <select value={a.doca_id ?? ''} onChange={(e) => mudarDoca(a, e.target.value)}
                           aria-label="Doca"
-                          className={`mt-1 w-full rounded-md border px-2 py-1 text-xs ${!a.doca_id && a.status === 'aguardando' ? 'border-amber-500 bg-amber-50' : 'border-slate-300'}`}>
+                          className={`mt-2 w-full min-h-11 rounded-md border px-2 text-sm ${!a.doca_id && a.status === 'aguardando' ? 'border-amber-500 bg-amber-50' : 'border-slate-300'}`}>
                           <option value="">— sem doca —</option>
                           {docas.filter((d) => d.ativa || d.id === a.doca_id).map((d) => (
                             <option key={d.id} value={d.id}>
@@ -158,7 +158,7 @@ export default function Painel() {
                       )}
                       {etapa.proximo && perfil && podeAvancar(perfil.papel, etapa.status) && (
                         <button onClick={() => avancar(a, etapa.proximo!)}
-                          className="mt-2 w-full rounded-md bg-navy text-white py-1.5 text-xs font-semibold">
+                          className="mt-2 w-full min-h-11 rounded-md acao-primaria px-1 py-1.5 text-sm font-semibold">
                           Avançar → {ETAPAS.find((e) => e.status === etapa.proximo)?.rotulo}
                         </button>
                       )}
@@ -166,7 +166,7 @@ export default function Painel() {
                         const anterior = etapaAnterior(etapa.status)!
                         return (
                           <button onClick={() => voltar(a, anterior)}
-                            className="mt-1.5 w-full rounded-md border border-slate-300 text-slate-600 py-1 text-xs hover:bg-slate-100">
+                            className="mt-2 w-full min-h-11 rounded-md border border-slate-300 text-slate-600 px-1 py-1 text-sm hover:bg-slate-100">
                             ← Voltar para {ETAPAS.find((e) => e.status === anterior)?.rotulo}
                           </button>
                         )
@@ -185,9 +185,9 @@ export default function Painel() {
 
 function Contador({ rotulo, valor, alerta }: { rotulo: string; valor: number; alerta?: boolean }) {
   return (
-    <div className={`rounded-xl p-4 shadow-sm ${alerta ? 'bg-red-600 text-white' : 'bg-white'}`}>
-      <p className="text-3xl font-bold">{valor}</p>
-      <p className="text-sm opacity-80">{rotulo}</p>
+    <div className={`rounded-xl p-4 shadow-sm ${alerta ? 'status-alerta' : 'bg-white'}`}>
+      <p className="text-4xl font-bold">{valor}</p>
+      <p className="text-sm">{rotulo}</p>
     </div>
   )
 }
