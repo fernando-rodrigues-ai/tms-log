@@ -21,6 +21,7 @@ export interface Agendamento {
   doca_em: string | null
   inicio_carga_em: string | null
   fim_carga_em: string | null
+  doca_id: string | null
   veiculos: { placa: string } | null
   transportadoras: { nome: string } | null
   docas: { nome: string } | null

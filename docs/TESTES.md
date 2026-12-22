@@ -17,6 +17,8 @@ Cada um: **SQL Editor → New query →** colar o arquivo inteiro **→ Run**. D
 - [ ] `supabase/009_indicadores.sql` — views de indicadores + usuário somente leitura `bi_leitura` (depois: definir a senha, ver `docs/ANALISES.md`)
 - [ ] `supabase/010_limpar_dados_teste.sql` — **apaga os dados de teste** que o 002 antigo criou (descomente e preencha o nome real da empresa antes de rodar)
 
+- [ ] `supabase/011_historico_doca.sql` — o histórico do pátio também registra troca de doca
+
 (Os números 005 e 007 eram dados de teste e foram removidos.)
 
 Depois disso o banco fica **vazio**: cadastre pelo sistema as docas, transportadoras, veículos e motoristas reais (**Cadastros**) antes de testar a Agenda.
@@ -112,6 +114,11 @@ delete from empresas where nome = 'Empresa B (teste)';
 - [ ] Veículo do check-in aparece em "Na portaria" sem recarregar a página (tempo real)
 - [ ] Avançar até "Liberado"; botão "← Voltar" desfaz uma etapa (pede confirmação)
 - [ ] Contadores do topo batem com os cartões
+- [ ] Trocar a doca no cartão (admin/expedição) até "Na doca"; doca com veículo encostado aparece "(ocupada)" e pede confirmação
+- [ ] "Avançar → Na doca" sem doca escolhida → pede para escolher a doca
+- [ ] Com `portaria@`: a doca aparece só como texto (sem trocar)
+- [ ] Veículo agendado para ontem que ainda está no pátio aparece no Painel (com a data no cartão)
+- [ ] `select * from eventos_patio order by ocorrido_em desc limit 5;` mostra "Troca de doca: Doca 1 → Doca 2"
 
 ### App do motorista (link `/m/...`)
 > Os testes de **canhoto** (aqui e na seção Canhotos) precisam de **notas fiscais** ligadas ao agendamento. Sem dados de teste, elas só existem depois da importação do Datasul (passo 10). Até lá, teste só a parte de status.
