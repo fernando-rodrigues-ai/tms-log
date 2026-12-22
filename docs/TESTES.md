@@ -24,9 +24,25 @@ Cada um: **SQL Editor → New query →** colar o arquivo inteiro **→ Run**. D
 2. Colar o conteúdo de `supabase/functions/motorista/index.ts` → **Deploy**.
 3. Nos detalhes da função, **desligar "Verify JWT"** (obrigatório: o motorista não tem login).
 
+### 1.2b Edge Function `usuarios`
+
+1. **Edge Functions → Deploy a new function → Via Editor**, nome **`usuarios`**.
+2. Colar `supabase/functions/usuarios/index.ts` → **Deploy**.
+3. **Deixar "Verify JWT" LIGADO** (é o contrário da `motorista`: aqui quem chama é o admin logado).
+
+### 1.2c Endereços permitidos no login
+
+**Authentication → URL Configuration**:
+- **Site URL**: `http://localhost:5173` (depois da Vercel, troque pelo endereço do site)
+- **Redirect URLs**: adicione `http://localhost:5173/**` (e depois o da Vercel, ex.: `https://tms-log.vercel.app/**`)
+
+Sem isso, o link de convite abre a página errada.
+
 ### 1.3 Usuários de teste (para testar permissões)
 
-Em **Authentication → Users → Add user**, crie 3 usuários (ex.: `portaria@teste.com`, `expedicao@teste.com`, `consulta@teste.com`) e rode:
+Pelo próprio sistema: **Cadastros → Usuários → Convidar** (um de cada papel: portaria, expedição, consulta). Abra cada link numa **janela anônima** do navegador, defina a senha e entre.
+
+Se preferir pelo painel: em **Authentication → Users → Add user**, crie os usuários (ex.: `portaria@teste.com`, `expedicao@teste.com`, `consulta@teste.com`) e rode:
 
 ```sql
 insert into perfis (user_id, empresa_id, nome, papel)
@@ -67,6 +83,17 @@ on conflict (user_id) do nothing;
 - [ ] CPF/CNPJ inválido → recusado antes de salvar
 - [ ] Lista de motoristas mostra CPF mascarado (`***.456.789-**`); ao editar (admin) aparece completo
 - [ ] Com `portaria@` ou `consulta@`: cadastros só para visualizar (sem botões)
+
+### Usuários (Cadastros → Usuários, só admin)
+- [ ] Convidar → aparece o link → "Copiar mensagem"
+- [ ] Abrir o link numa janela anônima → tela "Definir senha" → salvar → entra no sistema com o papel certo
+- [ ] Abrir o mesmo link de novo → não funciona (uso único)
+- [ ] "Link de nova senha" → define outra senha e entra
+- [ ] Trocar o papel de alguém → na próxima vez que ele recarregar, o menu/botões mudam
+- [ ] Desativar → a pessoa não consegue mais entrar; Reativar → volta a entrar
+- [ ] Na sua própria linha não há botões (não dá para se desativar)
+- [ ] E-mail já cadastrado → "Este e-mail já tem cadastro no sistema"
+- [ ] Com `expedicao@`: a aba Usuários não aparece
 
 ### Agenda de docas
 - [ ] Clicar num horário vazio → formulário já com hora e doca

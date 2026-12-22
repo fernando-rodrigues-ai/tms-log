@@ -9,6 +9,7 @@ import Portaria from './pages/Portaria'
 import Motorista from './pages/Motorista'
 import Canhotos from './pages/Canhotos'
 import Indicadores from './pages/Indicadores'
+import DefinirSenha from './pages/DefinirSenha'
 
 /** Sistema interno: exige login e perfil ligado a uma empresa. */
 function Interno() {
@@ -23,6 +24,8 @@ function Interno() {
   )
   return (
     <Routes>
+      {/* aberta pelo link de convite / nova senha (o link já faz o login) */}
+      <Route path="definir-senha" element={<DefinirSenha />} />
       <Route element={<Layout />}>
         <Route index element={<Painel />} />
         <Route path="agenda" element={<Agenda />} />

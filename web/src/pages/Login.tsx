@@ -43,6 +43,7 @@ export default function Login() {
           className="w-full rounded-lg bg-navy text-white py-2.5 font-semibold disabled:opacity-50">
           {enviando ? 'Entrando...' : 'Entrar'}
         </button>
+        <p className="text-xs text-slate-500 text-center">Esqueceu a senha? Peça um novo link ao administrador.</p>
       </form>
     </div>
   )

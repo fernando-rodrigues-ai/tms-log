@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import TabelaCadastro, { type ConfigCadastro, type Registro } from '../components/TabelaCadastro'
 import { formatarCnpj, formatarPlaca, formatarTelefone } from '../lib/formatos'
+import { useAuth } from '../lib/auth'
+import Usuarios from '../components/Usuarios'
 
 const nomeTransp = (r: Registro) => (r.transportadoras as { nome: string } | null)?.nome ?? 'Sem transportadora'
 
@@ -71,13 +73,17 @@ const CONFIGS: { chave: string; rotulo: string; config: ConfigCadastro }[] = [
 ]
 
 export default function Cadastros() {
+  const { perfil } = useAuth()
   const [aba, setAba] = useState(CONFIGS[0].chave)
-  const atual = CONFIGS.find((c) => c.chave === aba)!
+  const atual = CONFIGS.find((c) => c.chave === aba)
+  // Aba "Usuários" só para o admin
+  const abas = [...CONFIGS.map((c) => ({ chave: c.chave, rotulo: c.rotulo })),
+    ...(perfil?.papel === 'admin' ? [{ chave: 'usuarios', rotulo: 'Usuários' }] : [])]
   return (
     <div className="max-w-4xl space-y-4">
       <h1 className="text-xl font-bold">Cadastros</h1>
       <div className="flex gap-1 border-b border-slate-300">
-        {CONFIGS.map((c) => (
+        {abas.map((c) => (
           <button key={c.chave} onClick={() => setAba(c.chave)}
             className={`px-4 py-2 text-sm -mb-px border-b-2 ${aba === c.chave ? 'border-navy font-semibold text-navy' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>
             {c.rotulo}
@@ -85,7 +91,9 @@ export default function Cadastros() {
         ))}
       </div>
       {/* key: ao trocar de aba o componente recomeça do zero */}
-      <TabelaCadastro key={atual.chave} config={atual.config} />
+      {aba === 'usuarios' && perfil?.papel === 'admin'
+        ? <Usuarios />
+        : atual && <TabelaCadastro key={atual.chave} config={atual.config} />}
     </div>
   )
 }
