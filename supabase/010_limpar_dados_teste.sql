@@ -21,9 +21,10 @@ delete from veiculos;
 delete from transportadoras;
 delete from docas;
 
--- Nome real da empresa (troque e descomente):
--- update empresas set nome = 'NOME DA EMPRESA', cnpj = '12345678000199'
---  where nome = 'Empresa Teste';
+-- Nome real da empresa (o CNPJ é opcional: descomente e preencha só com números)
+update empresas set nome = 'Saquetto Industrial'
+ -- , cnpj = '12345678000199'
+ where nome = 'Empresa Teste';
 
 commit;
 

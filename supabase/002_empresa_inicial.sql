@@ -2,13 +2,13 @@
 -- 002 - Empresa e primeiro administrador (instalação nova)
 -- Rodar DEPOIS do 001 e DEPOIS de criar o seu usuário em
 -- Authentication > Users > Add user (com e-mail e senha).
--- Troque os 3 valores marcados abaixo. Pode rodar de novo sem duplicar.
+-- Troque os valores marcados abaixo. Pode rodar de novo sem duplicar.
 -- Os demais usuários são convidados pelo sistema (Cadastros > Usuários).
 -- =============================================================
 
 do $$
 declare
-  v_empresa  text := 'NOME DA EMPRESA';          -- << troque
+  v_empresa  text := 'Saquetto Industrial';      -- nome que aparece no topo do sistema e no app do motorista
   v_cnpj     text := null;                       -- << opcional: só números, ex.: '12345678000199'
   v_email    text := 'SEU-EMAIL@exemplo.com';    -- << troque: o e-mail criado em Authentication
   v_nome     text := 'Administrador';            -- << troque: seu nome
