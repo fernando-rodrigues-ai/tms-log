@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import type { Perfil } from './tipos'
+import { limparConfig } from './config'
 
 interface Auth {
   session: Session | null
@@ -50,7 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => { ativo = false }
   }, [session])
 
-  const sair = async () => { await supabase.auth.signOut() }
+  const sair = async () => { limparConfig(); await supabase.auth.signOut() }
 
   return <Ctx.Provider value={{ session, perfil, carregando, erroPerfil, sair }}>{children}</Ctx.Provider>
 }

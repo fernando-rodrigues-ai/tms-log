@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
+import { useConfig } from '../lib/config'
 import { infoStatus, podeAvancar } from '../lib/tipos'
 import { formatarPlaca, normalizarPlaca } from '../lib/formatos'
 import {
@@ -9,7 +10,6 @@ import {
 } from '../lib/agenda'
 import LeitorQr from '../components/LeitorQr'
 
-const TOLERANCIA_MIN = 10 // até 10 min de diferença conta como "no horário"
 
 export default function Portaria() {
   const { perfil } = useAuth()
@@ -176,12 +176,13 @@ function Confirmacao({ a, opcoes, pode, agora, onCancelar, onFeito }: {
   const [veiculo, setVeiculo] = useState(a.veiculo_id ?? '')
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
+  const tol = useConfig().tolerancia_pontual_min // até X min de diferença = "no horário"
 
   const previsto = new Date(a.previsto_para)
   const dif = Math.round((agora.getTime() - previsto.getTime()) / 60000)
-  const situacao = dif > TOLERANCIA_MIN
+  const situacao = dif > tol
     ? { texto: `Atrasado ${dif} min`, cor: 'bg-red-600' }
-    : dif < -TOLERANCIA_MIN
+    : dif < -tol
       ? { texto: `Adiantado ${-dif} min`, cor: 'bg-blue-600' }
       : { texto: 'No horário', cor: 'bg-emerald-600' }
   const outroDia = diaLocal(previsto) !== diaLocal(agora)

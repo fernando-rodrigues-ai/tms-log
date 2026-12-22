@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
+import { useConfig } from '../lib/config'
 import { ETAPAS, etapaAnterior, horariosApos, podeAgendar, podeAvancar, podeVoltar, type Agendamento, type StatusPatio } from '../lib/tipos'
 
-const LIMITE_ESPERA_MIN = 60 // depois vira configuração da empresa
 const NO_PATIO: StatusPatio[] = ['na_portaria', 'aguardando', 'na_doca', 'carregando', 'carregado']
 /** Até "Na doca" a expedição ainda pode trocar a doca; depois que começou a carga, não. */
 const TROCA_DOCA: StatusPatio[] = ['agendado', 'na_portaria', 'aguardando', 'na_doca']
@@ -32,8 +32,9 @@ export default function Painel() {
   const [lista, setLista] = useState<Agendamento[]>([])
   const [erro, setErro] = useState<string | null>(null)
   const [docas, setDocas] = useState<Doca[]>([])
-  const [, setTick] = useState(0)
+  const [agora, setAgora] = useState(() => Date.now())
   const trocaDoca = !!perfil && podeAgendar(perfil.papel)
+  const cfg = useConfig()
 
   const carregar = useCallback(async () => {
     const inicio = new Date(); inicio.setHours(0, 0, 0, 0)
@@ -59,7 +60,7 @@ export default function Painel() {
     const canal = supabase.channel('patio')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'agendamentos' }, () => carregar())
       .subscribe()
-    const relogio = setInterval(() => setTick((t) => t + 1), 30000) // atualiza os minutos na tela
+    const relogio = setInterval(() => setAgora(Date.now()), 30000) // atualiza os minutos na tela
     return () => { supabase.removeChannel(canal); clearInterval(relogio) }
   }, [carregar])
 
@@ -94,7 +95,13 @@ export default function Painel() {
   }
 
   const noPatio = lista.filter((a) => NO_PATIO.includes(a.status)).length
-  const atrasados = lista.filter((a) => a.status === 'agendado' && new Date(a.previsto_para) < new Date()).length
+  /** Minutos de atraso de quem ainda não fez check-in (null = no prazo). */
+  const atrasoMin = (a: Agendamento) => {
+    if (a.status !== 'agendado') return null
+    const m = Math.round((agora - new Date(a.previsto_para).getTime()) / 60000)
+    return m > cfg.alerta_atraso_min ? m : null
+  }
+  const atrasados = lista.filter((a) => atrasoMin(a) != null).length
   const ehHoje = (iso: string) => new Date(iso).toDateString() === new Date().toDateString()
 
   return (
@@ -118,13 +125,18 @@ export default function Painel() {
                 {itens.length === 0 && <p className="text-xs text-slate-400 p-2">Nenhum veículo</p>}
                 {itens.map((a) => {
                   const min = minutosDesde(inicioEtapa(a))
-                  const estourou = etapa.status === 'aguardando' && (min ?? 0) > LIMITE_ESPERA_MIN
+                  const atraso = atrasoMin(a)
+                  const estourou = (etapa.status === 'aguardando' && (min ?? 0) > cfg.limite_espera_min) || atraso != null
                   return (
                     <article key={a.id} className={`rounded-lg border p-3 text-sm ${estourou ? 'border-red-500 bg-red-50' : 'border-slate-200'}`}>
                       <div className="flex justify-between font-bold">
                         <span>{a.veiculos?.placa ?? 'Sem placa'}</span>
                         <span className="text-slate-500">#{a.codigo}</span>
                       </div>
+                      {atraso != null && <p className="text-xs font-semibold text-red-700">⚠ Atrasado {atraso} min — sem check-in</p>}
+                      {etapa.status === 'aguardando' && (min ?? 0) > cfg.limite_espera_min && (
+                        <p className="text-xs font-semibold text-red-700">⚠ Esperando há mais de {cfg.limite_espera_min} min</p>
+                      )}
                       <p className="text-slate-600">{a.transportadoras?.nome ?? '—'}</p>
                       <p className="text-slate-500">
                         {!ehHoje(a.previsto_para) && `${new Date(a.previsto_para).toLocaleDateString('pt-BR').slice(0, 5)} `}

@@ -19,6 +19,8 @@ Cada um: **SQL Editor → New query →** colar o arquivo inteiro **→ Run**. D
 
 - [ ] `supabase/011_historico_doca.sql` — o histórico do pátio também registra troca de doca
 
+- [ ] `supabase/012_configuracoes.sql` — configurações da empresa e o **não compareceu automático** (liga a extensão `pg_cron`; se der erro de permissão, ative em **Database → Extensions → pg_cron** e rode de novo)
+
 (Os números 005 e 007 eram dados de teste e foram removidos.)
 
 Depois disso o banco fica **vazio**: cadastre pelo sistema as docas, transportadoras, veículos e motoristas reais (**Cadastros**) antes de testar a Agenda.
@@ -144,6 +146,18 @@ delete from empresas where nome = 'Empresa B (teste)';
 - [ ] Filtro de transportadora muda cartões, gráfico e tabelas
 - [ ] "Prazo do canhoto" muda o % de canhotos no prazo
 - [ ] Olhar a tela com 7 e com 90 dias: datas do eixo sem sobreposição
+- [ ] O prazo do canhoto já abre com o valor das Configurações; a nota da pontualidade mostra a tolerância configurada
+
+### Configurações (Cadastros → Configurações, só admin)
+- [ ] Mudar o intervalo da grade para 60 min e o horário para 07h–18h → a Agenda mostra só essas linhas, de hora em hora
+- [ ] Com intervalo de 60 min, agendar 10:00 e 10:30 na mesma doca → aviso amarelo de doca ocupada
+- [ ] Hora final menor que a inicial → recusa ao salvar
+- [ ] Mudar a tolerância para 5 min → Portaria mostra "Atrasado" para quem chega 6 min depois
+- [ ] Com `expedicao@`: a aba Configurações não aparece; pelo SQL, `update configuracoes_empresa ...` com esse usuário não altera nada
+- [ ] Painel: agendamento de hoje sem check-in, passado o "alerta de atraso" → selo vermelho "⚠ Atrasado N min — sem check-in" e o contador "Atrasados" sobe
+- [ ] Painel: veículo esperando mais que o "limite de espera" → selo "⚠ Esperando há mais de X min"
+- [ ] **Não compareceu automático**: crie um agendamento para algumas horas atrás (mais que o tempo configurado), espere até 5 min → status vira "Não compareceu". Conferir o agendador: `select * from cron.job;` mostra o job `nao-compareceu`
+- [ ] Desligar a caixa do "não compareceu automático" → o agendamento antigo continua "Agendado"
 
 ### Acesso de leitura para análises (`docs/ANALISES.md`) — opcional
 - [ ] Rodar o exemplo Streamlit com `bi_leitura.REF` pelo Session pooler

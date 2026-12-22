@@ -2,11 +2,6 @@ import { supabase } from './supabase'
 import { formatarPlaca } from './formatos'
 import type { StatusPatio } from './tipos'
 
-/** Tamanho de cada horário da grade (depois vira configuração da empresa). */
-export const SLOT_MIN = 30
-export const HORA_INICIO = 6
-export const HORA_FIM = 22
-
 export const COLUNAS_AGENDA =
   'id, codigo, status, tipo, previsto_para, observacao, doca_id, transportadora_id, motorista_id, veiculo_id, ' +
   'veiculos(placa), transportadoras(nome), motoristas(nome), docas(nome)'

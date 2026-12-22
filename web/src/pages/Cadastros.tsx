@@ -3,6 +3,7 @@ import TabelaCadastro, { type ConfigCadastro, type Registro } from '../component
 import { formatarCnpj, formatarPlaca, formatarTelefone } from '../lib/formatos'
 import { useAuth } from '../lib/auth'
 import Usuarios from '../components/Usuarios'
+import Configuracoes from '../components/Configuracoes'
 
 const nomeTransp = (r: Registro) => (r.transportadoras as { nome: string } | null)?.nome ?? 'Sem transportadora'
 
@@ -78,7 +79,9 @@ export default function Cadastros() {
   const atual = CONFIGS.find((c) => c.chave === aba)
   // Aba "Usuários" só para o admin
   const abas = [...CONFIGS.map((c) => ({ chave: c.chave, rotulo: c.rotulo })),
-    ...(perfil?.papel === 'admin' ? [{ chave: 'usuarios', rotulo: 'Usuários' }] : [])]
+    ...(perfil?.papel === 'admin'
+      ? [{ chave: 'usuarios', rotulo: 'Usuários' }, { chave: 'configuracoes', rotulo: 'Configurações' }]
+      : [])]
   return (
     <div className="max-w-4xl space-y-4">
       <h1 className="text-xl font-bold">Cadastros</h1>
@@ -91,8 +94,8 @@ export default function Cadastros() {
         ))}
       </div>
       {/* key: ao trocar de aba o componente recomeça do zero */}
-      {aba === 'usuarios' && perfil?.papel === 'admin'
-        ? <Usuarios />
+      {aba === 'usuarios' && perfil?.papel === 'admin' ? <Usuarios />
+        : aba === 'configuracoes' && perfil?.papel === 'admin' ? <Configuracoes />
         : atual && <TabelaCadastro key={atual.chave} config={atual.config} />}
     </div>
   )

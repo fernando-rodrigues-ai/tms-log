@@ -1,10 +1,11 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
+import { useConfig } from '../lib/config'
 import { infoStatus, podeAgendar } from '../lib/tipos'
 import { formatarPlaca } from '../lib/formatos'
 import {
-  COLUNAS_AGENDA, ENCERRADOS, HORA_FIM, HORA_INICIO, SLOT_MIN,
+  COLUNAS_AGENDA, ENCERRADOS,
   carregarOpcoes, diaLocal, horaLocal, minutosParaHora, somarDias,
   type ItemAgenda, type Opcao, type Opcoes,
 } from '../lib/agenda'
@@ -16,6 +17,8 @@ const SEM_DOCA = ''
 
 export default function Agenda() {
   const { perfil } = useAuth()
+  const cfg = useConfig()
+  const SLOT_MIN = cfg.grade_intervalo_min
   const pode = !!perfil && podeAgendar(perfil.papel)
   const [dia, setDia] = useState(() => diaLocal(new Date()))
   const [itens, setItens] = useState<ItemAgenda[]>([])
@@ -67,15 +70,16 @@ export default function Agenda() {
     return cols
   }, [opcoes, visiveis])
 
-  // Linhas: das 06h às 22h, esticando se houver agendamento fora desse intervalo.
+  // Linhas: horário da grade da empresa, esticando se houver agendamento fora desse intervalo.
+  const { grade_hora_inicio: horaIni, grade_hora_fim: horaFim } = cfg
   const slots = useMemo(() => {
     const mins = visiveis.map((a) => minutosDoDia(a.previsto_para))
-    const ini = Math.floor(Math.min(HORA_INICIO * 60, ...mins) / SLOT_MIN) * SLOT_MIN
-    const fim = Math.max(HORA_FIM * 60, ...mins.map((m) => m + 1))
+    const ini = Math.floor(Math.min(horaIni * 60, ...mins) / SLOT_MIN) * SLOT_MIN
+    const fim = Math.max(horaFim * 60, ...mins.map((m) => m + 1))
     const lista: number[] = []
     for (let m = ini; m < fim; m += SLOT_MIN) lista.push(m)
     return lista
-  }, [visiveis])
+  }, [visiveis, horaIni, horaFim, SLOT_MIN])
 
   const ehHoje = dia === diaLocal(agoraData)
   const agora = agoraData.getHours() * 60 + agoraData.getMinutes()

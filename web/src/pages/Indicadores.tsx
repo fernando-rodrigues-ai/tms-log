@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { diaLocal, somarDias, type Opcao } from '../lib/agenda'
+import { useConfig } from '../lib/config'
 
 interface Tempo {
   id: string
@@ -25,8 +26,6 @@ interface CanhotoInd {
   dias_ate_envio: number | null
 }
 
-const TOLERANCIA_PONTUAL = 15 // chegou até 15 min depois do horário = pontual
-
 // ---------- cálculos ----------
 const media = (v: (number | null)[]) => {
   const n = v.filter((x): x is number => x != null && Number.isFinite(x))
@@ -43,15 +42,16 @@ function fmtMin(m: number | null) {
 }
 const fmtPct = (p: number | null) => (p == null ? '—' : `${Math.round(p)}%`)
 
-function resumoPatio(l: Tempo[]) {
+/** tol: chegou até tol min depois do horário = pontual */
+function resumoPatio(l: Tempo[], tol: number) {
   const validos = l.filter((t) => t.status !== 'cancelado')
   const chegaram = validos.filter((t) => t.atraso_chegada_min != null)
   return {
     agendados: validos.length,
     atendidos: validos.filter((t) => t.status === 'liberado').length,
     naoCompareceu: validos.filter((t) => t.status === 'nao_compareceu').length,
-    pontualidade: pct(chegaram.filter((t) => t.atraso_chegada_min! <= TOLERANCIA_PONTUAL).length, chegaram.length),
-    atrasoMedio: media(chegaram.filter((t) => t.atraso_chegada_min! > TOLERANCIA_PONTUAL).map((t) => t.atraso_chegada_min)),
+    pontualidade: pct(chegaram.filter((t) => t.atraso_chegada_min! <= tol).length, chegaram.length),
+    atrasoMedio: media(chegaram.filter((t) => t.atraso_chegada_min! > tol).map((t) => t.atraso_chegada_min)),
     espera: media(validos.map((t) => t.espera_portaria_min)),
     carga: media(validos.map((t) => t.tempo_carga_min)),
     doca: media(validos.map((t) => t.tempo_doca_min)),
@@ -77,7 +77,10 @@ function resumoCanhotos(l: CanhotoInd[], prazoDias: number, agora: number) {
 export default function Indicadores() {
   const [dias, setDias] = useState(30)
   const [transp, setTransp] = useState('')
-  const [prazo, setPrazo] = useState(5)
+  const cfg = useConfig()
+  const tol = cfg.tolerancia_pontual_min
+  const [prazoEscolhido, setPrazo] = useState<number | null>(null)
+  const prazo = prazoEscolhido ?? cfg.prazo_canhoto_dias
   const [tempos, setTempos] = useState<Tempo[]>([])
   const [canhotos, setCanhotos] = useState<CanhotoInd[]>([])
   const [transportadoras, setTransportadoras] = useState<Opcao[]>([])
@@ -110,7 +113,7 @@ export default function Indicadores() {
 
   const tFiltrado = useMemo(() => tempos.filter((t) => !transp || t.transportadora_id === transp), [tempos, transp])
   const cFiltrado = useMemo(() => canhotos.filter((c) => !transp || c.transportadora_id === transp), [canhotos, transp])
-  const r = useMemo(() => resumoPatio(tFiltrado), [tFiltrado])
+  const r = useMemo(() => resumoPatio(tFiltrado, tol), [tFiltrado, tol])
   const rc = useMemo(() => resumoCanhotos(cFiltrado, prazo, agora), [cFiltrado, prazo, agora])
 
   const porTransportadora = useMemo(() => {
@@ -126,27 +129,27 @@ export default function Indicadores() {
       grupo(c.transportadora_id, nome).c.push(c)
     }
     return [...grupos.values()]
-      .map((g) => ({ nome: g.nome, p: resumoPatio(g.t), c: resumoCanhotos(g.c, prazo, agora) }))
+      .map((g) => ({ nome: g.nome, p: resumoPatio(g.t, tol), c: resumoCanhotos(g.c, prazo, agora) }))
       .sort((a, b) => b.p.agendados - a.p.agendados)
-  }, [tFiltrado, cFiltrado, transportadoras, prazo, agora])
+  }, [tFiltrado, cFiltrado, transportadoras, prazo, agora, tol])
 
   const porDoca = useMemo(() => {
     const g = new Map<string, Tempo[]>()
     for (const t of tFiltrado) if (t.doca_id) g.set(t.doca ?? '?', [...(g.get(t.doca ?? '?') ?? []), t])
-    return [...g.entries()].map(([nome, l]) => ({ nome, p: resumoPatio(l) }))
+    return [...g.entries()].map(([nome, l]) => ({ nome, p: resumoPatio(l, tol) }))
       .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true }))
-  }, [tFiltrado])
+  }, [tFiltrado, tol])
 
   const porDia = useMemo(() => {
     const lista: { dia: string; atendidos: number; agendados: number; espera: number | null }[] = []
     for (let i = dias - 1; i >= 0; i--) {
       const d = somarDias(hoje, -i)
       const doDia = tFiltrado.filter((t) => t.dia === d)
-      const p = resumoPatio(doDia)
+      const p = resumoPatio(doDia, tol)
       lista.push({ dia: d, atendidos: p.atendidos, agendados: p.agendados, espera: p.espera })
     }
     return lista
-  }, [tFiltrado, dias, hoje])
+  }, [tFiltrado, dias, hoje, tol])
 
   return (
     <div className="space-y-4 max-w-6xl">
@@ -164,7 +167,7 @@ export default function Indicadores() {
         <label className="text-sm text-slate-600 flex items-center gap-1">
           Prazo do canhoto
           <select value={prazo} onChange={(e) => setPrazo(Number(e.target.value))} className={CAMPO}>
-            {[2, 3, 5, 7, 10].map((d) => <option key={d} value={d}>{d} dias</option>)}
+            {[...new Set([2, 3, 5, 7, 10, cfg.prazo_canhoto_dias])].sort((a, b) => a - b).map((d) => <option key={d} value={d}>{d} dias</option>)}
           </select>
         </label>
         <button onClick={() => void carregar()} className={`${CAMPO} ml-auto hover:bg-slate-50`}>Atualizar</button>
@@ -174,7 +177,7 @@ export default function Indicadores() {
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <Tile rotulo="Veículos atendidos" valor={String(r.atendidos)} nota={`de ${r.agendados} agendados`} />
-        <Tile rotulo="Pontualidade na chegada" valor={fmtPct(r.pontualidade)} nota={`até ${TOLERANCIA_PONTUAL} min do horário`} />
+        <Tile rotulo="Pontualidade na chegada" valor={fmtPct(r.pontualidade)} nota={`até ${tol} min do horário`} />
         <Tile rotulo="Espera portaria → doca" valor={fmtMin(r.espera)} nota="média" />
         <Tile rotulo="Tempo total no pátio" valor={fmtMin(r.total)} nota="média, da chegada à saída" />
         <Tile rotulo="Tempo de doca" valor={fmtMin(r.doca)} nota="média, encostou → carregado" />
@@ -213,7 +216,7 @@ export default function Indicadores() {
             ))}
           </tbody>
         </table>
-        <p className="text-xs text-slate-500 px-4 pb-3">* Atraso médio só dos que chegaram mais de {TOLERANCIA_PONTUAL} min depois do horário.</p>
+        <p className="text-xs text-slate-500 px-4 pb-3">* Atraso médio só dos que chegaram mais de {tol} min depois do horário.</p>
       </section>
 
       <section className="bg-white rounded-xl shadow-sm overflow-x-auto">

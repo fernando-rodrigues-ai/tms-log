@@ -1,19 +1,20 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
+import { useConfig } from '../lib/config'
 import { infoStatus } from '../lib/tipos'
 import {
-  COLUNAS_AGENDA, ENCERRADOS, SLOT_MIN, diaLocal, horaLocal,
+  COLUNAS_AGENDA, ENCERRADOS, diaLocal, horaLocal,
   type ItemAgenda, type Opcao, type Opcoes,
 } from '../lib/agenda'
 
 interface Conflito { codigo: string; previsto_para: string; veiculos: { placa: string } | null }
 
-/** Agendamentos ativos na mesma doca a menos de SLOT_MIN minutos do horário escolhido. */
-async function buscarConflitos(dia: string, hora: string, docaId: string, ignorarId?: string): Promise<Conflito[]> {
+/** Agendamentos ativos na mesma doca a menos de slotMin minutos do horário escolhido. */
+async function buscarConflitos(dia: string, hora: string, docaId: string, slotMin: number, ignorarId?: string): Promise<Conflito[]> {
   const quando = new Date(`${dia}T${hora}`).getTime()
   if (Number.isNaN(quando)) return []
-  const margem = SLOT_MIN * 60000
+  const margem = slotMin * 60000
   let q = supabase.from('agendamentos').select('codigo, previsto_para, veiculos(placa)')
     .eq('doca_id', docaId)
     .gt('previsto_para', new Date(quando - margem).toISOString())
@@ -41,13 +42,13 @@ interface Props {
   doDia: ItemAgenda[]
 }
 
-/** Mesma doca, ativo, a menos de SLOT_MIN minutos. */
-function conflitosLocais(lista: ItemAgenda[], dia: string, hora: string, docaId: string, ignorarId?: string): Conflito[] {
+/** Mesma doca, ativo, a menos de slotMin minutos. */
+function conflitosLocais(lista: ItemAgenda[], dia: string, hora: string, docaId: string, slotMin: number, ignorarId?: string): Conflito[] {
   const quando = new Date(`${dia}T${hora}`).getTime()
   if (!docaId || Number.isNaN(quando)) return []
   return lista.filter((a) =>
     a.id !== ignorarId && a.doca_id === docaId && !ENCERRADOS.includes(a.status) &&
-    Math.abs(new Date(a.previsto_para).getTime() - quando) < SLOT_MIN * 60000)
+    Math.abs(new Date(a.previsto_para).getTime() - quando) < slotMin * 60000)
 }
 
 /** Junta as duas listas sem repetir o mesmo código. */
@@ -56,6 +57,7 @@ const juntar = (a: Conflito[], b: Conflito[]) =>
 
 export default function FormAgendamento({ item, padrao, opcoes, podeEditar, onFechar, onSalvo, onQr, doDia }: Props) {
   const { perfil } = useAuth()
+  const slotMin = useConfig().grade_intervalo_min
   const previsto = item ? new Date(item.previsto_para) : null
   const [v, setV] = useState({
     dia: previsto ? diaLocal(previsto) : padrao.dia,
@@ -83,13 +85,13 @@ export default function FormAgendamento({ item, padrao, opcoes, podeEditar, onFe
   useEffect(() => {
     if (!verificar) return
     let ativo = true
-    buscarConflitos(v.dia, v.hora, v.doca_id, item?.id)
+    buscarConflitos(v.dia, v.hora, v.doca_id, slotMin, item?.id)
       .then((lista) => { if (ativo) setConflitos({ chave, lista }) })
       .catch((e: Error) => { if (ativo) setConflitos({ chave, lista: [], erro: e.message }) })
     return () => { ativo = false }
-  }, [verificar, chave, v.dia, v.hora, v.doca_id, item?.id])
+  }, [verificar, chave, v.dia, v.hora, v.doca_id, slotMin, item?.id])
   const doBanco = verificar && conflitos?.chave === chave ? conflitos : null
-  const locais = editavel ? conflitosLocais(doDia, v.dia, v.hora, v.doca_id, item?.id) : []
+  const locais = editavel ? conflitosLocais(doDia, v.dia, v.hora, v.doca_id, slotMin, item?.id) : []
   const ocupados = juntar(locais, doBanco?.lista ?? [])
 
   /** Ativos (ou o já escolhido) e da transportadora escolhida (ou sem transportadora). */
@@ -128,8 +130,8 @@ export default function FormAgendamento({ item, padrao, opcoes, podeEditar, onFe
     if (v.doca_id) {
       let lista: Conflito[]
       try {
-        lista = juntar(conflitosLocais(doDia, v.dia, v.hora, v.doca_id, item?.id),
-          await buscarConflitos(v.dia, v.hora, v.doca_id, item?.id))
+        lista = juntar(conflitosLocais(doDia, v.dia, v.hora, v.doca_id, slotMin, item?.id),
+          await buscarConflitos(v.dia, v.hora, v.doca_id, slotMin, item?.id))
       } catch (err) {
         setErro((err as Error).message)
         setSalvando(false)
